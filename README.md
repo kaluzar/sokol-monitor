@@ -23,7 +23,7 @@ A Python script that monitors the availability of training slots on klubsokol.na
 1. Clone this repository:
 ```bash
 git clone <repository-url>
-cd windsurf-project
+cd sokol-checker
 ```
 
 2. Build the Docker image:

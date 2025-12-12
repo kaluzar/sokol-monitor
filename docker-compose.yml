@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  sokol-monitor:
+    build: .
+    container_name: sokol-monitor
+    
+    # Resource limits for Raspberry Pi
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '1.0'
+        reservations:
+          memory: 256M
+          cpus: '0.5'
+    
+    # Memory and process limits
+    mem_limit: 512m
+    mem_reservation: 256m
+    oom_kill_disable: false
+    
+    # Security settings
+    security_opt:
+      - no-new-privileges:true
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Environment variables
+    environment:
+      - CHROME_BIN=/usr/bin/google-chrome
+      - CHROMEDRIVER_PATH=/usr/bin/chromedriver
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+    
+    # Volume for logs
+    volumes:
+      - ./logs:/app/logs
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "-c", "import psutil; exit(0 if psutil.virtual_memory().percent < 90 else 1)"]
+      interval: 5m
+      timeout: 30s
+      retries: 3
+      start_period: 1m
+      
+    # Automatically restart on failure
+    restart: on-failure:3 
